@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Multi Tools - Yuss Xy</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<style>
+:root {
+  --bg-main: #121212;
+  --bg-deep: #0a0a0a;
+  --card-surface: #1e1e1e;
+  --card-inner: #2a2a2a;
+  --text-on-dark: #f3f4f6;
+  --text-muted: #9ca3af;
+  --accent: #6366f1;
+  --accent2: #8b5cf6;
+  --radius-box: 24px;
+  --green: #10b981;
+}
+* { margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;-webkit-tap-highlight-color:transparent;outline:none;scroll-behavior:smooth; }
+body { background:var(--bg-deep);color:var(--text-on-dark);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;overflow:hidden; }
+.app-frame { width:100%;max-width:480px;height:100vh;background:var(--bg-main);position:relative;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 50px rgba(0,0,0,0.8); }
+@media(min-width:500px){body{align-items:center;}.app-frame{height:95vh;border-radius:35px;border:4px solid #333;}}
+.header-area { padding:30px 24px 16px;display:flex;justify-content:space-between;align-items:center; }
+.btn-icon { width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--text-on-dark);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;transition:0.2s;position:relative; }
+.btn-icon:active{transform:scale(0.95);background:rgba(255,255,255,0.1);}
+.content-area { flex:1;overflow-y:auto;padding:0 20px 120px;scrollbar-width:none; }
+.content-area::-webkit-scrollbar{display:none;}
+.profile-section { display:flex;align-items:center;gap:14px;margin-bottom:14px; }
+.p-img { width:52px;height:52px;border-radius:50%;border:2px solid var(--accent);object-fit:cover;background:#2d2d2d; }
+.p-info h2{font-size:17px;font-weight:700;margin-bottom:2px;}
+.p-info p{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:5px;}
+.status-dot{width:7px;height:7px;background:#10b981;border-radius:50%;box-shadow:0 0 7px #10b981;}
+.social-bar{margin-top:7px;display:flex;gap:8px;}
+.soc-icon{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.1);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;text-decoration:none;transition:0.2s;border:1px solid rgba(255,255,255,0.05);}
+.soc-icon:active{transform:scale(0.9);background:var(--accent);}
+.marquee-container{background:#1e1e1e;border-radius:8px;overflow:hidden;white-space:nowrap;padding:7px 0;margin-bottom:20px;border-left:3px solid var(--accent);margin-top:8px;}
+.marquee-text{display:inline-block;padding-left:100%;animation:marquee 18s linear infinite;font-size:11px;color:var(--text-muted);font-family:monospace;}
+@keyframes marquee{0%{transform:translateX(0);}100%{transform:translateX(-100%);}}
+
+/* Category nav */
+.cat-scroll { display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px;scrollbar-width:none; }
+.cat-scroll::-webkit-scrollbar{display:none;}
+.cat-btn { flex-shrink:0;padding:8px 14px;border-radius:30px;font-size:12px;font-weight:600;cursor:pointer;transition:0.2s;background:var(--card-surface);color:var(--text-muted);border:1px solid #333; }
+.cat-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* Tool cards grid */
+.tools-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px; }
+.tool-card { background:var(--card-surface);border-radius:18px;padding:14px;cursor:pointer;transition:0.2s;border:1px solid #2a2a2a;text-align:center;position:relative; }
+.tool-card:active{transform:scale(0.97);}
+.tool-card .tc-icon{font-size:26px;margin-bottom:8px;display:block;}
+.tool-card h4{font-size:12px;font-weight:700;color:var(--text-on-dark);margin-bottom:2px;}
+.tool-card p{font-size:10px;color:var(--text-muted);}
+.tool-card .badge{position:absolute;top:8px;right:8px;font-size:9px;padding:2px 7px;border-radius:20px;font-weight:700;}
+.badge-ai{background:#8b5cf6;color:#fff;}
+.badge-img{background:#0ea5e9;color:#fff;}
+.badge-text{background:#f59e0b;color:#000;}
+
+/* Modal / Panel */
+.panel-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;display:none;align-items:flex-end;justify-content:center; }
+.panel-overlay.show{display:flex;}
+.panel { width:100%;max-width:480px;background:var(--bg-main);border-radius:28px 28px 0 0;padding:20px;max-height:88vh;overflow-y:auto;scrollbar-width:none; }
+.panel::-webkit-scrollbar{display:none;}
+.panel-handle{width:40px;height:4px;background:#444;border-radius:10px;margin:0 auto 16px;}
+.panel-title{font-size:16px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+
+/* Form */
+.input-group{margin-bottom:13px;}
+.input-group label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;margin-bottom:6px;color:var(--text-muted);}
+.input-group input,.input-group textarea,.input-group select{width:100%;padding:12px 14px;background:var(--card-inner);border:1px solid #444;border-radius:14px;color:white;font-size:13px;font-family:inherit;}
+.input-group input:focus,.input-group textarea:focus{border-color:var(--accent);}
+.input-group textarea{resize:vertical;min-height:70px;}
+.btn-primary{width:100%;padding:13px;background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;border-radius:14px;color:white;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform 0.1s;margin-top:6px;}
+.btn-primary:active{transform:scale(0.97);}
+.btn-close-panel{background:var(--card-inner);border:1px solid #444;color:#fff;margin-top:10px;}
+
+/* Result */
+.result-area{margin-top:16px;display:none;}
+.result-img{width:100%;border-radius:16px;margin-bottom:12px;display:block;}
+.btn-download{width:100%;padding:11px;background:var(--green);border:none;border-radius:14px;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;}
+.btn-download:active{transform:scale(0.97);}
+.result-text{background:var(--card-inner);border-radius:14px;padding:14px;font-size:13px;line-height:1.7;color:var(--text-on-dark);white-space:pre-wrap;}
+.loading-box{text-align:center;padding:32px;color:var(--text-muted);}
+.spin{animation:spin 1s linear infinite;}
+@keyframes spin{100%{transform:rotate(360deg);}}
+.error-box{background:#3b0f0f;border:1px solid #ef4444;border-radius:14px;padding:12px;color:#fca5a5;font-size:12px;}
+
+/* AI Chat */
+.chat-msgs{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;max-height:280px;overflow-y:auto;scrollbar-width:none;}
+.chat-msgs::-webkit-scrollbar{display:none;}
+.msg{padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.6;max-width:90%;}
+.msg.user{background:var(--accent);color:#fff;align-self:flex-end;border-radius:14px 14px 0 14px;}
+.msg.bot{background:var(--card-inner);color:var(--text-on-dark);align-self:flex-start;border-radius:14px 14px 14px 0;}
+.chat-input-row{display:flex;gap:8px;}
+.chat-input-row input{flex:1;padding:11px 14px;background:var(--card-inner);border:1px solid #444;border-radius:14px;color:#fff;font-size:13px;}
+.chat-send{width:42px;height:42px;background:var(--accent);border:none;border-radius:14px;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+/* Anime cards */
+.anime-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.anime-card{border-radius:12px;overflow:hidden;cursor:pointer;position:relative;}
+.anime-card img{width:100%;height:120px;object-fit:cover;display:block;}
+.anime-card .ac-info{padding:6px;background:var(--card-inner);}
+.anime-card h5{font-size:10px;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.anime-card .ep{font-size:9px;padding:2px 6px;border-radius:10px;display:inline-block;font-weight:600;}
+.ep.ongoing{background:#065f46;color:#6ee7b7;}
+.ep.completed{background:#1e1b4b;color:#a5b4fc;}
+.ep.upcoming{background:#78350f;color:#fcd34d;}
+.ep.hiatus{background:#374151;color:#9ca3af;}
+
+/* Upload area */
+.upload-area{border:2px dashed #444;border-radius:16px;padding:24px;text-align:center;cursor:pointer;margin-bottom:12px;transition:0.2s;}
+.upload-area:hover{border-color:var(--accent);background:rgba(99,102,241,0.05);}
+.upload-area i{font-size:28px;color:var(--text-muted);margin-bottom:8px;display:block;}
+.upload-area p{font-size:12px;color:var(--text-muted);}
+
+/* Toast */
+.toast-msg{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--green);color:white;padding:8px 18px;border-radius:30px;font-size:12px;z-index:300;white-space:nowrap;pointer-events:none;}
+
+/* FAB */
+.fab-container{position:fixed;bottom:22px;right:22px;z-index:90;}
+.btn-fab{width:54px;height:54px;border-radius:18px;background:var(--text-on-dark);color:var(--bg-deep);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 10px 30px rgba(0,0,0,0.4);border:none;cursor:pointer;transition:0.3s;}
+.btn-fab:active{transform:scale(0.95);}
+
+/* Ripple */
+.ripple{position:relative;overflow:hidden;}
+.ripple span{position:absolute;border-radius:50%;background:rgba(255,255,255,0.25);transform:scale(0);animation:ripple 0.6s linear;pointer-events:none;}
+@keyframes ripple{to{transform:scale(4);opacity:0;}}
+
+.footer-credit{text-align:center;margin-top:16px;padding:12px;font-size:11px;color:var(--text-muted);border-top:1px solid #2a2a2a;}
+.section-label{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;}
+
+/* Catbox upload info */
+.info-note{background:#1a1a2e;border:1px solid #3730a3;border-radius:12px;padding:10px 12px;font-size:11px;color:#a5b4fc;margin-bottom:12px;display:flex;gap:8px;align-items:flex-start;}
+.info-note i{flex-shrink:0;margin-top:1px;}
+</style>
+</head>
+<body>
+<div class="app-frame">
+  <div class="header-area">
+    <div class="btn-icon ripple" id="btnMenu"><i class="ri-menu-3-line"></i></div>
+    <div style="font-weight:800;font-size:15px;letter-spacing:1px;">MULTI<span style="color:var(--text-muted);">TOOLS</span></div>
+    <div class="btn-icon ripple" id="btnInfo"><i class="ri-information-line"></i></div>
+  </div>
+
+  <div class="content-area" id="mainContent">
+    <div class="profile-section">
+      <img src="https://files.catbox.moe/s6tjs1.jpg" class="p-img" onerror="this.src='https://placehold.co/100/6366f1/white?text=MT'">
+      <div class="p-info">
+        <h2>Multi Tools</h2>
+        <p><span class="status-dot"></span> Yuss Xy • Tools</p>
+        <div class="social-bar">
+          <a href="#" class="soc-icon ripple"><i class="ri-instagram-fill"></i></a>
+          <a href="#" class="soc-icon ripple"><i class="ri-telegram-fill"></i></a>
+          <a href="#" class="soc-icon ripple"><i class="ri-github-fill"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="marquee-container">
+      <div class="marquee-text">🛠️ e-KTP Maker • Blur Face • Colorize • Remini HD • Remove BG • Text Effects • AI Gita • Anime List • dan banyak lagi!</div>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="cat-scroll" id="catScroll">
+      <div class="cat-btn active" data-cat="all">Semua</div>
+      <div class="cat-btn" data-cat="image">🖼️ Edit Foto</div>
+      <div class="cat-btn" data-cat="text">✏️ Text Art</div>
+      <div class="cat-btn" data-cat="maker">🪄 Maker</div>
+      <div class="cat-btn" data-cat="anime">🎌 Anime</div>
+      <div class="cat-btn" data-cat="ai">🤖 AI</div>
+    </div>
+
+    <!-- Tools Grid -->
+    <div class="tools-grid" id="toolsGrid">
+      <!-- Image Tools -->
+      <div class="tool-card ripple" data-cat="image" onclick="openPanel('ektp')"><span class="tc-icon">🪪</span><h4>e-KTP Maker</h4><p>Buat KTP digital</p><span class="badge badge-maker">MAKER</span></div>
+      <div class="tool-card ripple" data-cat="image" onclick="openPanel('blur')"><span class="tc-icon">😶‍🌫️</span><h4>Blur Face</h4><p>Blur wajah di foto</p><span class="badge badge-img">IMG</span></div>
+      <div class="tool-card ripple" data-cat="image" onclick="openPanel('colorize')"><span class="tc-icon">🎨</span><h4>Colorize</h4><p>Warnai foto hitam putih</p><span class="badge badge-img">IMG</span></div>
+      <div class="tool-card ripple" data-cat="image" onclick="openPanel('remini')"><span class="tc-icon">✨</span><h4>Remini HD</h4><p>Perjelas kualitas foto</p><span class="badge badge-img">IMG</span></div>
+      <div class="tool-card ripple" data-cat="image" onclick="openPanel('removebg')"><span class="tc-icon">🔳</span><h4>Remove BG</h4><p>Hapus background foto</p><span class="badge badge-img">IMG</span></div>
+      <div class="tool-card ripple" data-cat="image" onclick="openPanel('wanted')"><span class="tc-icon">🔫</span><h4>Wanted</h4><p>Efek wanted poster</p><span class="badge badge-img">IMG</span></div>
+      <div class="tool-card ripple" data-cat="image" onclick="openPanel('wasted')"><span class="tc-icon">💀</span><h4>Wasted</h4><p>Efek GTA wasted</p><span class="badge badge-img">IMG</span></div>
+      <!-- Text Art -->
+      <div class="tool-card ripple" data-cat="text" onclick="openPanel('avengers')"><span class="tc-icon">🦸</span><h4>Avengers Logo</h4><p>Teks gaya Avengers</p><span class="badge badge-text">TEXT</span></div>
+      <div class="tool-card ripple" data-cat="text" onclick="openPanel('bear')"><span class="tc-icon">🐻</span><h4>Bear Text</h4><p>Gaya teks beruang lucu</p><span class="badge badge-text">TEXT</span></div>
+      <div class="tool-card ripple" data-cat="text" onclick="openPanel('blackpink')"><span class="tc-icon">🌸</span><h4>BlackPink</h4><p>Teks gaya BlackPink</p><span class="badge badge-text">TEXT</span></div>
+      <div class="tool-card ripple" data-cat="text" onclick="openPanel('graffiti')"><span class="tc-icon">🎨</span><h4>Cartoon Graffiti</h4><p>Teks graffiti kartun</p><span class="badge badge-text">TEXT</span></div>
+      <div class="tool-card ripple" data-cat="text" onclick="openPanel('naruto')"><span class="tc-icon">🍥</span><h4>Naruto Text</h4><p>Teks gaya Naruto</p><span class="badge badge-text">TEXT</span></div>
+      <div class="tool-card ripple" data-cat="text" onclick="openPanel('textpro')"><span class="tc-icon">💫</span><h4>TextPro</h4><p>Efek teks 3D keren</p><span class="badge badge-text">TEXT</span></div>
+      <div class="tool-card ripple" data-cat="text" onclick="openPanel('photooxy')"><span class="tc-icon">🌟</span><h4>PhotoOxy</h4><p>Teks efek langit</p><span class="badge badge-text">TEXT</span></div>
+      <!-- Maker -->
+      <div class="tool-card ripple" data-cat="maker" onclick="openPanel('fakejago')"><span class="tc-icon">💰</span><h4>Fake Bank Jago</h4><p>Saldo Bank Jago palsu</p><span class="badge badge-maker" style="background:#f59e0b;color:#000;">MAKER</span></div>
+      <div class="tool-card ripple" data-cat="maker" onclick="openPanel('fakestory')"><span class="tc-icon">📸</span><h4>Fake Story</h4><p>Story IG palsu</p><span class="badge badge-maker" style="background:#f59e0b;color:#000;">MAKER</span></div>
+      <div class="tool-card ripple" data-cat="maker" onclick="openPanel('nulis')"><span class="tc-icon">📝</span><h4>Nulis</h4><p>Teks gaya tulisan tangan</p><span class="badge badge-maker" style="background:#f59e0b;color:#000;">MAKER</span></div>
+      <div class="tool-card ripple" data-cat="maker" onclick="openPanel('iqc')"><span class="tc-icon">🧠</span><h4>IQC Text</h4><p>Frame teks IQ card</p><span class="badge badge-maker" style="background:#f59e0b;color:#000;">MAKER</span></div>
+      <div class="tool-card ripple" data-cat="maker" onclick="openPanel('bluearchive')"><span class="tc-icon">🎮</span><h4>Blue Archive</h4><p>Random Blue Archive art</p><span class="badge badge-img">IMG</span></div>
+      <!-- Anime -->
+      <div class="tool-card ripple" data-cat="anime" onclick="openPanel('auratail')"><span class="tc-icon">🎌</span><h4>Auratail Anime</h4><p>List donghua terbaru</p><span class="badge badge-ai" style="background:#10b981;">LIST</span></div>
+      <!-- AI -->
+      <div class="tool-card ripple" data-cat="ai" onclick="openPanel('gita')"><span class="tc-icon">🤖</span><h4>AI Gita</h4><p>Tanya AI bijaksana</p><span class="badge badge-ai">AI</span></div>
+    </div>
+
+    <div class="footer-credit"><p>Created with <i class="ri-heart-fill" style="color:#6366f1;"></i> by <strong>Yuss Xy</strong></p></div>
+    <div style="height:20px;"></div>
+  </div>
+
+  <div class="fab-container">
+    <button class="btn-fab ripple" id="fabScrollTop"><i class="ri-arrow-up-line"></i></button>
+  </div>
+</div>
+
+<!-- ===== PANELS ===== -->
+<!-- eKTP -->
+<div class="panel-overlay" id="panel-ektp">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🪪 e-KTP Maker</div>
+    <div class="input-group"><label><i class="ri-map-pin-line"></i> Provinsi</label><input id="ektp-provinsi" placeholder="Contoh: Jawa Barat"></div>
+    <div class="input-group"><label><i class="ri-building-line"></i> Kota/Kabupaten</label><input id="ektp-kota" placeholder="Contoh: Kota Bandung"></div>
+    <div class="input-group"><label><i class="ri-id-card-line"></i> NIK (16 digit)</label><input id="ektp-nik" placeholder="3201234567890001" maxlength="16"></div>
+    <div class="input-group"><label><i class="ri-user-line"></i> Nama Lengkap</label><input id="ektp-nama" placeholder="Nama sesuai KTP"></div>
+    <div class="input-group"><label><i class="ri-calendar-line"></i> Tempat, Tgl Lahir</label><input id="ektp-ttl" placeholder="Bandung, 01-01-2000"></div>
+    <div class="input-group"><label><i class="ri-gender-line"></i> Jenis Kelamin</label>
+      <select id="ektp-gender" style="width:100%;padding:12px 14px;background:#2a2a2a;border:1px solid #444;border-radius:14px;color:white;font-size:13px;">
+        <option value="LAKI-LAKI">LAKI-LAKI</option><option value="PEREMPUAN">PEREMPUAN</option>
+      </select>
+    </div>
+    <div class="input-group"><label><i class="ri-drop-line"></i> Golongan Darah</label>
+      <select id="ektp-gol" style="width:100%;padding:12px 14px;background:#2a2a2a;border:1px solid #444;border-radius:14px;color:white;font-size:13px;">
+        <option>A</option><option>B</option><option>AB</option><option>O</option><option>-</option>
+      </select>
+    </div>
+    <div class="input-group"><label><i class="ri-home-line"></i> Alamat</label><input id="ektp-alamat" placeholder="Nama jalan dan nomor"></div>
+    <div class="input-group"><label>RT/RW</label><input id="ektp-rtrw" placeholder="001/002"></div>
+    <div class="input-group"><label>Kel/Desa</label><input id="ektp-keldesa" placeholder="Nama kelurahan/desa"></div>
+    <div class="input-group"><label>Kecamatan</label><input id="ektp-kec" placeholder="Nama kecamatan"></div>
+    <div class="input-group"><label><i class="ri-pray-line"></i> Agama</label><input id="ektp-agama" placeholder="ISLAM / KRISTEN / dll"></div>
+    <div class="input-group"><label>Status Perkawinan</label><input id="ektp-status" placeholder="BELUM KAWIN / KAWIN"></div>
+    <div class="input-group"><label>Pekerjaan</label><input id="ektp-pekerjaan" placeholder="PELAJAR / PEGAWAI / dll"></div>
+    <div class="input-group"><label>Kewarganegaraan</label><input id="ektp-wn" value="WNI" placeholder="WNI"></div>
+    <div class="input-group"><label>Masa Berlaku</label><input id="ektp-berlaku" placeholder="SEUMUR HIDUP"></div>
+    <div class="input-group"><label>Terbuat (Tanggal)</label><input id="ektp-terbuat" placeholder="01-01-2020"></div>
+    <div class="input-group"><label><i class="ri-image-line"></i> URL Pas Foto</label><input id="ektp-photo" placeholder="https://files.catbox.moe/xxx.jpg">
+      <div class="info-note"><i class="ri-information-line"></i><span>Upload foto ke <a href="https://catbox.moe" target="_blank" style="color:#a5b4fc;">catbox.moe</a> dulu lalu paste URL-nya di sini</span></div>
+    </div>
+    <button class="btn-primary ripple" onclick="runEktp()"><i class="ri-id-card-line"></i> Buat e-KTP</button>
+    <div class="result-area" id="res-ektp">
+      <div id="res-ektp-inner"></div>
+    </div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('ektp')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Blur Face -->
+<div class="panel-overlay" id="panel-blur">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">😶‍🌫️ Blur Wajah</div>
+    <div class="input-group"><label><i class="ri-link"></i> URL Gambar</label><input id="blur-url" placeholder="https://files.catbox.moe/xxx.jpg"></div>
+    <div class="info-note"><i class="ri-information-line"></i><span>Upload foto ke <a href="https://catbox.moe" target="_blank" style="color:#a5b4fc;">catbox.moe</a> lalu paste URL-nya</span></div>
+    <button class="btn-primary ripple" onclick="runTool('blur')"><i class="ri-blur-line"></i> Blur Wajah</button>
+    <div class="result-area" id="res-blur"><div id="res-blur-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('blur')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Colorize -->
+<div class="panel-overlay" id="panel-colorize">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🎨 Colorize Foto</div>
+    <div class="input-group"><label><i class="ri-link"></i> URL Gambar (hitam putih)</label><input id="colorize-url" placeholder="https://files.catbox.moe/xxx.jpg"></div>
+    <div class="info-note"><i class="ri-information-line"></i><span>Upload foto ke <a href="https://catbox.moe" target="_blank" style="color:#a5b4fc;">catbox.moe</a> lalu paste URL-nya</span></div>
+    <button class="btn-primary ripple" onclick="runTool('colorize')"><i class="ri-palette-line"></i> Warnai Foto</button>
+    <div class="result-area" id="res-colorize"><div id="res-colorize-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('colorize')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Remini -->
+<div class="panel-overlay" id="panel-remini">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">✨ Remini HD</div>
+    <div class="input-group"><label><i class="ri-link"></i> URL Gambar</label><input id="remini-url" placeholder="https://files.catbox.moe/xxx.jpg"></div>
+    <div class="info-note"><i class="ri-information-line"></i><span>Upload foto ke <a href="https://catbox.moe" target="_blank" style="color:#a5b4fc;">catbox.moe</a> lalu paste URL-nya</span></div>
+    <button class="btn-primary ripple" onclick="runTool('remini')"><i class="ri-hd-line"></i> Perjelas Foto</button>
+    <div class="result-area" id="res-remini"><div id="res-remini-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('remini')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Remove BG -->
+<div class="panel-overlay" id="panel-removebg">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🔳 Remove Background</div>
+    <div class="input-group"><label><i class="ri-link"></i> URL Gambar</label><input id="removebg-url" placeholder="https://files.catbox.moe/xxx.jpg"></div>
+    <div class="info-note"><i class="ri-information-line"></i><span>Upload foto ke <a href="https://catbox.moe" target="_blank" style="color:#a5b4fc;">catbox.moe</a> lalu paste URL-nya</span></div>
+    <button class="btn-primary ripple" onclick="runTool('removebg')"><i class="ri-scissors-line"></i> Hapus Background</button>
+    <div class="result-area" id="res-removebg"><div id="res-removebg-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('removebg')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Wanted -->
+<div class="panel-overlay" id="panel-wanted">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🔫 Wanted Poster</div>
+    <div class="input-group"><label><i class="ri-link"></i> URL Foto</label><input id="wanted-url" placeholder="https://files.catbox.moe/xxx.jpg"></div>
+    <div class="info-note"><i class="ri-information-line"></i><span>Upload foto ke <a href="https://catbox.moe" target="_blank" style="color:#a5b4fc;">catbox.moe</a> lalu paste URL-nya</span></div>
+    <button class="btn-primary ripple" onclick="runTool('wanted')"><i class="ri-star-line"></i> Buat Wanted</button>
+    <div class="result-area" id="res-wanted"><div id="res-wanted-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('wanted')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Wasted -->
+<div class="panel-overlay" id="panel-wasted">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">💀 GTA Wasted</div>
+    <div class="input-group"><label><i class="ri-link"></i> URL Foto</label><input id="wasted-url" placeholder="https://files.catbox.moe/xxx.jpg"></div>
+    <div class="info-note"><i class="ri-information-line"></i><span>Upload foto ke <a href="https://catbox.moe" target="_blank" style="color:#a5b4fc;">catbox.moe</a> lalu paste URL-nya</span></div>
+    <button class="btn-primary ripple" onclick="runTool('wasted')"><i class="ri-skull-line"></i> Buat Wasted</button>
+    <div class="result-area" id="res-wasted"><div id="res-wasted-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('wasted')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Avengers -->
+<div class="panel-overlay" id="panel-avengers">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🦸 Avengers Logo</div>
+    <div class="input-group"><label>Teks 1</label><input id="av-text1" placeholder="Nama / Teks 1"></div>
+    <div class="input-group"><label>Teks 2</label><input id="av-text2" placeholder="Teks 2 (opsional)"></div>
+    <button class="btn-primary ripple" onclick="runTextArt('avengers')"><i class="ri-image-line"></i> Generate</button>
+    <div class="result-area" id="res-avengers"><div id="res-avengers-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('avengers')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Bear -->
+<div class="panel-overlay" id="panel-bear">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🐻 Bear Text</div>
+    <div class="input-group"><label>Teks</label><input id="bear-text" placeholder="Masukkan teks kamu"></div>
+    <button class="btn-primary ripple" onclick="runTextArt('bear')"><i class="ri-image-line"></i> Generate</button>
+    <div class="result-area" id="res-bear"><div id="res-bear-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('bear')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- BlackPink -->
+<div class="panel-overlay" id="panel-blackpink">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🌸 BlackPink Text</div>
+    <div class="input-group"><label>Teks</label><input id="bp-text" placeholder="Masukkan teks kamu"></div>
+    <button class="btn-primary ripple" onclick="runTextArt('blackpink')"><i class="ri-image-line"></i> Generate</button>
+    <div class="result-area" id="res-blackpink"><div id="res-blackpink-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('blackpink')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Graffiti -->
+<div class="panel-overlay" id="panel-graffiti">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🎨 Cartoon Graffiti</div>
+    <div class="input-group"><label>Teks</label><input id="gr-text" placeholder="Masukkan teks kamu"></div>
+    <button class="btn-primary ripple" onclick="runTextArt('graffiti')"><i class="ri-image-line"></i> Generate</button>
+    <div class="result-area" id="res-graffiti"><div id="res-graffiti-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('graffiti')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Naruto -->
+<div class="panel-overlay" id="panel-naruto">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🍥 Naruto Text</div>
+    <div class="input-group"><label>Teks</label><input id="nr-text" placeholder="Masukkan teks kamu"></div>
+    <button class="btn-primary ripple" onclick="runTextArt('naruto')"><i class="ri-image-line"></i> Generate</button>
+    <div class="result-area" id="res-naruto"><div id="res-naruto-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('naruto')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- TextPro -->
+<div class="panel-overlay" id="panel-textpro">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">💫 TextPro 3D</div>
+    <div class="input-group"><label>URL Template TextPro</label><input id="tp-url" value="https://textpro.me/create-artistic-3d-text-effects-from-corn-kernels-1177.html" placeholder="URL template textpro.me"></div>
+    <div class="input-group"><label>Teks</label><input id="tp-text" placeholder="Masukkan teks"></div>
+    <button class="btn-primary ripple" onclick="runTextProTool('textpro')"><i class="ri-image-line"></i> Generate</button>
+    <div class="result-area" id="res-textpro"><div id="res-textpro-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('textpro')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- PhotoOxy -->
+<div class="panel-overlay" id="panel-photooxy">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🌟 PhotoOxy Sky Text</div>
+    <div class="input-group"><label>URL Template PhotoOxy</label><input id="po-url" value="https://photooxy.com/logo-and-text-effects/shadow-text-effect-in-the-sky-394.html" placeholder="URL template photooxy.com"></div>
+    <div class="input-group"><label>Teks 1</label><input id="po-text1" placeholder="Teks utama"></div>
+    <div class="input-group"><label>Teks 2</label><input id="po-text2" placeholder="Teks kedua (opsional)"></div>
+    <button class="btn-primary ripple" onclick="runTextProTool('photooxy')"><i class="ri-image-line"></i> Generate</button>
+    <div class="result-area" id="res-photooxy"><div id="res-photooxy-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('photooxy')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Fake Bank Jago -->
+<div class="panel-overlay" id="panel-fakejago">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">💰 Fake Bank Jago</div>
+    <div class="input-group"><label>Nama</label><input id="jago-nama" placeholder="Nama pemilik rekening"></div>
+    <div class="input-group"><label>Saldo</label><input id="jago-saldo" placeholder="Contoh: 10000000" type="number"></div>
+    <button class="btn-primary ripple" onclick="runMaker('fakejago')"><i class="ri-bank-line"></i> Buat</button>
+    <div class="result-area" id="res-fakejago"><div id="res-fakejago-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('fakejago')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Fake Story -->
+<div class="panel-overlay" id="panel-fakestory">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">📸 Fake Story IG</div>
+    <div class="input-group"><label>Username</label><input id="fs-user" placeholder="Username Instagram"></div>
+    <div class="input-group"><label>Caption</label><input id="fs-caption" placeholder="Teks caption story"></div>
+    <div class="input-group"><label>URL Avatar</label><input id="fs-avatar" placeholder="https://files.catbox.moe/xxx.jpg"></div>
+    <div class="info-note"><i class="ri-information-line"></i><span>Upload avatar ke <a href="https://catbox.moe" target="_blank" style="color:#a5b4fc;">catbox.moe</a> lalu paste URL-nya</span></div>
+    <button class="btn-primary ripple" onclick="runMaker('fakestory')"><i class="ri-instagram-line"></i> Buat Story</button>
+    <div class="result-area" id="res-fakestory"><div id="res-fakestory-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('fakestory')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Nulis -->
+<div class="panel-overlay" id="panel-nulis">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">📝 Tulisan Tangan</div>
+    <div class="input-group"><label>Teks</label><textarea id="nulis-text" placeholder="Ketik teks yang ingin ditulis..."></textarea></div>
+    <button class="btn-primary ripple" onclick="runMaker('nulis')"><i class="ri-pen-nib-line"></i> Tulis</button>
+    <div class="result-area" id="res-nulis"><div id="res-nulis-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('nulis')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- IQC -->
+<div class="panel-overlay" id="panel-iqc">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🧠 IQC Card</div>
+    <div class="input-group"><label>Teks</label><input id="iqc-text" placeholder="Masukkan teks..."></div>
+    <button class="btn-primary ripple" onclick="runMaker('iqc')"><i class="ri-brain-line"></i> Buat</button>
+    <div class="result-area" id="res-iqc"><div id="res-iqc-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('iqc')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Blue Archive -->
+<div class="panel-overlay" id="panel-bluearchive">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🎮 Blue Archive Random</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Dapatkan gambar karakter Blue Archive secara random!</p>
+    <button class="btn-primary ripple" onclick="runBlueArchive()"><i class="ri-shuffle-line"></i> Random Karakter</button>
+    <div class="result-area" id="res-bluearchive"><div id="res-bluearchive-inner"></div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('bluearchive')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- Auratail -->
+<div class="panel-overlay" id="panel-auratail">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🎌 Auratail Donghua</div>
+    <button class="btn-primary ripple" onclick="runAuratail()" style="margin-bottom:16px;"><i class="ri-refresh-line"></i> Muat List</button>
+    <div id="res-auratail"><div class="loading-box"><i class="ri-loader-4-line spin"></i> Tekan tombol di atas</div></div>
+    <button class="btn-primary btn-close-panel" onclick="closePanel('auratail')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<!-- AI Gita -->
+<div class="panel-overlay" id="panel-gita">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">🤖 AI Gita — Bijak & Cerdas</div>
+    <div class="chat-msgs" id="gita-msgs">
+      <div class="msg bot">Halo! Aku AI Gita 🙏 Tanyakan apa saja padaku, aku akan menjawab dengan bijak.</div>
+    </div>
+    <div class="chat-input-row">
+      <input id="gita-input" placeholder="Ketik pertanyaan..." onkeydown="if(event.key==='Enter')sendGita()">
+      <button class="chat-send ripple" onclick="sendGita()"><i class="ri-send-plane-fill"></i></button>
+    </div>
+    <button class="btn-primary btn-close-panel" style="margin-top:12px;" onclick="closePanel('gita')"><i class="ri-close-line"></i> Tutup</button>
+  </div>
+</div>
+
+<script>
+// ====== PANEL CONTROL ======
+function openPanel(id) {
+  document.querySelectorAll('.panel-overlay').forEach(p => p.classList.remove('show'));
+  const el = document.getElementById('panel-' + id);
+  if (el) el.classList.add('show');
+  playTick();
+}
+function closePanel(id) {
+  const el = document.getElementById('panel-' + id);
+  if (el) el.classList.remove('show');
+}
+// Close on overlay click
+document.querySelectorAll('.panel-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+});
+
+// ====== CATEGORY FILTER ======
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cat = btn.dataset.cat;
+    document.querySelectorAll('.tool-card').forEach(card => {
+      card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'block' : 'none';
+    });
+    playTick();
+  });
+});
+
+// ====== HELPERS ======
+function showToast(msg, isError=false) {
+  const t = document.createElement('div');
+  t.className = 'toast-msg';
+  t.style.background = isError ? '#ef4444' : '#10b981';
+  t.innerText = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+function playTick() {
+  const a = new Audio("https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3");
+  a.volume = 0.15; a.play().catch(()=>{});
+}
+function loadingHtml() {
+  return `<div class="loading-box"><i class="ri-loader-4-line spin" style="font-size:24px;"></i><br><br>Memproses...</div>`;
+}
+function showResult(id, imgUrl, fileName='hasil.jpg') {
+  const area = document.getElementById('res-'+id);
+  const inner = document.getElementById('res-'+id+'-inner');
+  area.style.display = 'block';
+  inner.innerHTML = `
+    <img src="${imgUrl}" class="result-img" onerror="this.src='https://placehold.co/400x300/333/fff?text=Error+Load'">
+    <button class="btn-download ripple" onclick="downloadImg('${imgUrl}','${fileName}')"><i class="ri-download-line"></i> Download Gambar</button>
+  `;
+}
+function showError(id, msg) {
+  const area = document.getElementById('res-'+id);
+  const inner = document.getElementById('res-'+id+'-inner');
+  area.style.display = 'block';
+  inner.innerHTML = `<div class="error-box"><i class="ri-error-warning-line"></i> ${msg}</div>`;
+}
+function setLoading(id) {
+  const area = document.getElementById('res-'+id);
+  const inner = document.getElementById('res-'+id+'-inner');
+  area.style.display = 'block';
+  inner.innerHTML = loadingHtml();
+}
+
+async function downloadImg(url, filename) {
+  showToast('Mengunduh gambar...');
+  try {
+    const resp = await fetch(url);
+    const blob = await resp.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  } catch(e) {
+    // fallback: open in new tab
+    window.open(url, '_blank');
+  }
+}
+
+// ====== eKTP ======
+async function runEktp() {
+  const fields = {
+    provinsi: document.getElementById('ektp-provinsi').value.trim(),
+    kota: document.getElementById('ektp-kota').value.trim(),
+    nik: document.getElementById('ektp-nik').value.trim(),
+    nama: document.getElementById('ektp-nama').value.trim(),
+    ttl: document.getElementById('ektp-ttl').value.trim(),
+    jenis_kelamin: document.getElementById('ektp-gender').value,
+    golongan_darah: document.getElementById('ektp-gol').value,
+    alamat: document.getElementById('ektp-alamat').value.trim(),
+    rt_rw: document.getElementById('ektp-rtrw').value.trim(),
+    kel_desa: document.getElementById('ektp-keldesa').value.trim(),
+    kecamatan: document.getElementById('ektp-kec').value.trim(),
+    agama: document.getElementById('ektp-agama').value.trim(),
+    status: document.getElementById('ektp-status').value.trim(),
+    pekerjaan: document.getElementById('ektp-pekerjaan').value.trim(),
+    kewarganegaraan: document.getElementById('ektp-wn').value.trim(),
+    masa_berlaku: document.getElementById('ektp-berlaku').value.trim(),
+    terbuat: document.getElementById('ektp-terbuat').value.trim(),
+    pas_photo: document.getElementById('ektp-photo').value.trim()
+  };
+  if (!fields.nama || !fields.nik) { showToast('Nama & NIK wajib diisi!', true); return; }
+  setLoading('ektp');
+  const params = new URLSearchParams(fields);
+  const url = `https://kyzznekoo.zone.id/api/canvas/ektp?${params.toString()}`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const blob = await res.blob();
+    const imgUrl = URL.createObjectURL(blob);
+    showResult('ektp', imgUrl, 'ektp_' + fields.nama.replace(/\s/g,'_') + '.jpg');
+    showToast('e-KTP berhasil dibuat!');
+  } catch(e) {
+    showError('ektp', 'Gagal: ' + e.message);
+    showToast('Gagal buat e-KTP', true);
+  }
+}
+
+// ====== Image Tools (blur, colorize, remini, removebg) ======
+const imgApis = {
+  blur: (url) => `https://api.nexray.eu.cc/tools/blurface?url=${encodeURIComponent(url)}`,
+  colorize: (url) => `https://api.nexray.eu.cc/tools/colorize?url=${encodeURIComponent(url)}`,
+  remini: (url) => `https://api.nexray.eu.cc/tools/remini?url=${encodeURIComponent(url)}`,
+  removebg: (url) => `https://api.nexray.eu.cc/tools/removebg?url=${encodeURIComponent(url)}`,
+  wanted: (url) => `https://kyzznekoo.zone.id/api/editor/wanted?url=${encodeURIComponent(url)}`,
+  wasted: (url) => `https://kyzznekoo.zone.id/api/editor/wasted?url=${encodeURIComponent(url)}`,
+};
+async function runTool(type) {
+  const urlInput = document.getElementById(type + '-url');
+  const imgUrl = urlInput ? urlInput.value.trim() : '';
+  if (!imgUrl) { showToast('Masukkan URL gambar!', true); return; }
+  setLoading(type);
+  try {
+    const apiUrl = imgApis[type](imgUrl);
+    const res = await fetch(apiUrl);
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    showResult(type, blobUrl, type + '_result.jpg');
+    showToast('Berhasil!');
+  } catch(e) {
+    showError(type, 'Gagal: ' + e.message);
+    showToast('Error: ' + e.message, true);
+  }
+}
+
+// ====== Text Art (single text) ======
+const textApis = {
+  bear: (t) => `https://api.nexray.eu.cc/textpro/bear?text=${encodeURIComponent(t)}`,
+  blackpink: (t) => `https://api.nexray.eu.cc/textpro/blackpink?text=${encodeURIComponent(t)}`,
+  graffiti: (t) => `https://api.nexray.eu.cc/textpro/cartoon-graffiti?text=${encodeURIComponent(t)}`,
+  naruto: (t) => `https://api.nexray.eu.cc/textpro/naruto?text=${encodeURIComponent(t)}`,
+};
+const textInputMap = { bear:'bear-text', blackpink:'bp-text', graffiti:'gr-text', naruto:'nr-text' };
+async function runTextArt(type) {
+  if (type === 'avengers') { await runAvengers(); return; }
+  const inp = document.getElementById(textInputMap[type]);
+  const txt = inp ? inp.value.trim() : '';
+  if (!txt) { showToast('Masukkan teks!', true); return; }
+  setLoading(type);
+  try {
+    const apiUrl = textApis[type](txt);
+    const res = await fetch(apiUrl);
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const blob = await res.blob();
+    showResult(type, URL.createObjectURL(blob), type + '_text.jpg');
+    showToast('Berhasil!');
+  } catch(e) {
+    showError(type, 'Gagal: ' + e.message);
+  }
+}
+async function runAvengers() {
+  const t1 = document.getElementById('av-text1').value.trim();
+  const t2 = document.getElementById('av-text2').value.trim();
+  if (!t1) { showToast('Masukkan teks 1!', true); return; }
+  setLoading('avengers');
+  try {
+    const url = `https://api.nexray.eu.cc/textpro/avengers?text1=${encodeURIComponent(t1)}&text2=${encodeURIComponent(t2)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const blob = await res.blob();
+    showResult('avengers', URL.createObjectURL(blob), 'avengers_logo.jpg');
+    showToast('Berhasil!');
+  } catch(e) {
+    showError('avengers', 'Gagal: ' + e.message);
+  }
+}
+
+// ====== TextPro & PhotoOxy ======
+async function runTextProTool(type) {
+  if (type === 'textpro') {
+    const tUrl = document.getElementById('tp-url').value.trim();
+    const txt = document.getElementById('tp-text').value.trim();
+    if (!txt) { showToast('Masukkan teks!', true); return; }
+    setLoading('textpro');
+    try {
+      const apiUrl = `https://api.siputzx.my.id/api/m/textpro?url=${encodeURIComponent(tUrl)}&text1=${encodeURIComponent(txt)}`;
+      const res = await fetch(apiUrl);
+      if (!res.ok) throw new Error('API error ' + res.status);
+      const blob = await res.blob();
+      showResult('textpro', URL.createObjectURL(blob), 'textpro_result.jpg');
+      showToast('Berhasil!');
+    } catch(e) { showError('textpro', 'Gagal: ' + e.message); }
+  } else {
+    const pUrl = document.getElementById('po-url').value.trim();
+    const t1 = document.getElementById('po-text1').value.trim();
+    const t2 = document.getElementById('po-text2').value.trim();
+    if (!t1) { showToast('Masukkan teks 1!', true); return; }
+    setLoading('photooxy');
+    try {
+      const apiUrl = `https://api.siputzx.my.id/api/m/photooxy?url=${encodeURIComponent(pUrl)}&text1=${encodeURIComponent(t1)}&text2=${encodeURIComponent(t2)}`;
+      const res = await fetch(apiUrl);
+      if (!res.ok) throw new Error('API error ' + res.status);
+      const blob = await res.blob();
+      showResult('photooxy', URL.createObjectURL(blob), 'photooxy_result.jpg');
+      showToast('Berhasil!');
+    } catch(e) { showError('photooxy', 'Gagal: ' + e.message); }
+  }
+}
+
+// ====== Makers ======
+async function runMaker(type) {
+  let apiUrl = '';
+  if (type === 'fakejago') {
+    const nama = document.getElementById('jago-nama').value.trim();
+    const saldo = document.getElementById('jago-saldo').value.trim();
+    if (!nama || !saldo) { showToast('Isi semua field!', true); return; }
+    apiUrl = `https://api.nexray.eu.cc/maker/fakebank-jago?nama=${encodeURIComponent(nama)}&saldo=${encodeURIComponent(saldo)}`;
+  } else if (type === 'fakestory') {
+    const user = document.getElementById('fs-user').value.trim();
+    const cap = document.getElementById('fs-caption').value.trim();
+    const ava = document.getElementById('fs-avatar').value.trim();
+    if (!user || !cap || !ava) { showToast('Isi semua field!', true); return; }
+    apiUrl = `https://api.nexray.eu.cc/maker/fakestory?username=${encodeURIComponent(user)}&caption=${encodeURIComponent(cap)}&avatar=${encodeURIComponent(ava)}`;
+  } else if (type === 'nulis') {
+    const txt = document.getElementById('nulis-text').value.trim();
+    if (!txt) { showToast('Masukkan teks!', true); return; }
+    apiUrl = `https://api.nexray.eu.cc/maker/nulis?text=${encodeURIComponent(txt)}`;
+  } else if (type === 'iqc') {
+    const txt = document.getElementById('iqc-text').value.trim();
+    if (!txt) { showToast('Masukkan teks!', true); return; }
+    apiUrl = `https://api.nexray.eu.cc/maker/iqc?text=${encodeURIComponent(txt)}`;
+  }
+  setLoading(type);
+  try {
+    const res = await fetch(apiUrl);
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const blob = await res.blob();
+    showResult(type, URL.createObjectURL(blob), type + '_result.jpg');
+    showToast('Berhasil!');
+  } catch(e) {
+    showError(type, 'Gagal: ' + e.message);
+    showToast('Gagal', true);
+  }
+}
+
+// ====== Blue Archive ======
+async function runBlueArchive() {
+  setLoading('bluearchive');
+  try {
+    const res = await fetch('https://kyzznekoo.zone.id/api/random/blue-archive');
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const blob = await res.blob();
+    showResult('bluearchive', URL.createObjectURL(blob), 'blue_archive.jpg');
+    showToast('Karakter random berhasil!');
+  } catch(e) {
+    showError('bluearchive', 'Gagal: ' + e.message);
+  }
+}
+
+// ====== Auratail ======
+async function runAuratail() {
+  const el = document.getElementById('res-auratail');
+  el.innerHTML = loadingHtml();
+  try {
+    const res = await fetch('https://api.siputzx.my.id/api/anime/auratail-latest');
+    const data = await res.json();
+    if (!data.status || !data.data) throw new Error('Data tidak tersedia');
+    let html = `<div class="anime-grid">`;
+    data.data.slice(0, 18).forEach(item => {
+      const epClass = (item.episode || '').toLowerCase().includes('ongoing') ? 'ongoing'
+        : (item.episode || '').toLowerCase().includes('completed') ? 'completed'
+        : (item.episode || '').toLowerCase().includes('upcoming') ? 'upcoming' : 'hiatus';
+      html += `<div class="anime-card" onclick="window.open('${item.link}','_blank')">
+        <img src="${item.image}" onerror="this.src='https://placehold.co/120x150/222/fff?text=No+Img'" loading="lazy">
+        <div class="ac-info">
+          <h5>${item.title}</h5>
+          <span class="ep ${epClass}">${item.episode}</span>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+    el.innerHTML = html;
+    showToast('List dimuat!');
+  } catch(e) {
+    el.innerHTML = `<div class="error-box"><i class="ri-error-warning-line"></i> Gagal muat: ${e.message}</div>`;
+  }
+}
+
+// ====== AI Gita ======
+async function sendGita() {
+  const inp = document.getElementById('gita-input');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  const msgs = document.getElementById('gita-msgs');
+  msgs.innerHTML += `<div class="msg user">${escHtml(q)}</div>`;
+  msgs.innerHTML += `<div class="msg bot" id="gita-typing"><i class="ri-loader-4-line spin"></i> Berpikir...</div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+  try {
+    const res = await fetch(`https://api.siputzx.my.id/api/ai/gita?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    document.getElementById('gita-typing').remove();
+    const answer = (data.status && data.data) ? data.data : 'Maaf, tidak ada jawaban.';
+    msgs.innerHTML += `<div class="msg bot">${escHtml(answer)}</div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+  } catch(e) {
+    document.getElementById('gita-typing').remove();
+    msgs.innerHTML += `<div class="msg bot" style="color:#fca5a5;">Error: ${e.message}</div>`;
+  }
+}
+function escHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ====== FAB & Header ======
+document.getElementById('fabScrollTop').addEventListener('click', () => {
+  document.getElementById('mainContent').scrollTo({ top: 0, behavior: 'smooth' });
+  playTick();
+});
+document.getElementById('btnMenu').addEventListener('click', () => {
+  playTick();
+  alert("🛠️ Multi Tools by Yuss Xy\n\n20 Fitur:\n• e-KTP Maker\n• Blur Face, Colorize, Remini HD, Remove BG\n• Wanted & Wasted Poster\n• Text Art (Avengers, Bear, BlackPink, Graffiti, Naruto)\n• TextPro & PhotoOxy\n• Fake Bank Jago & Fake Story\n• Nulis & IQC Card\n• Blue Archive Random\n• Auratail Anime List\n• AI Gita Chatbot\n\nGunakan dengan bijak! 🙏");
+});
+document.getElementById('btnInfo').addEventListener('click', () => {
+  playTick();
+  showToast('Multi Tools v2.0 by Yuss Xy');
+});
+
+// ====== RIPPLE ======
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.ripple');
+  if (!btn) return;
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(btn.clientWidth, btn.clientHeight);
+  const span = document.createElement('span');
+  span.style.cssText = `position:absolute;width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;border-radius:50%;background:rgba(255,255,255,0.25);transform:scale(0);animation:ripple 0.6s linear;pointer-events:none;`;
+  btn.appendChild(span);
+  setTimeout(() => span.remove(), 600);
+});
+</script>
+</body>
+</html>
